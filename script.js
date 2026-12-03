@@ -104,7 +104,7 @@ document.addEventListener('DOMContentLoaded', function () {
       var map = {
         'prev-temp': morning.data.temperature,
         'prev-humedad': morning.data.humidity,
-        'prev-presion': morning.data.pressure,
+        'prev-radiacion': morning.data.solarRadiation,
         'prev-viento': morning.data.wind,
         'prev-precipitacion': morning.data.precipitation
       };
@@ -116,60 +116,80 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // ===== FORECAST MODEL =====
+  // Inputs: temperature (°C), humidity (%), solarRadiation (W/m²),
+  //         wind (km/h), precipitation (mm)
   function predictForecast(current, previous, type) {
     var rainProb = 0;
+    var temp = current.temperature;
     var hum = current.humidity;
-    var pres = current.pressure;
+    var rad = current.solarRadiation;
     var wind = current.wind;
     var rain = current.precipitation;
 
-    if (hum > 70) rainProb += 25;
+    // --- Base rain probability ---
+    if (hum > 70) rainProb += 20;
     if (hum > 85) rainProb += 20;
-    if (pres < 1010) rainProb += 20;
-    if (pres < 1000) rainProb += 10;
-    if (rain > 0) rainProb += 20;
-    if (wind > 25) rainProb += 5;
+    if (rain > 0) rainProb += 25;
+    if (wind > 25) rainProb += 10;
+    if (rad < 200 && type === 'morning') rainProb += 15;
+    if (rad < 100) rainProb += 10;
 
-    var dTemp = 0, dHum = 0, dPres = 0, dWind = 0;
+    // --- Trends from morning ---
+    var dTemp = 0, dHum = 0, dRad = 0, dWind = 0;
     var hasTrend = false;
 
-    if (previous && previous.humidity != null) {
+    if (previous && previous.solarRadiation != null) {
       hasTrend = true;
       dTemp = current.temperature - previous.temperature;
       dHum = current.humidity - previous.humidity;
-      dPres = current.pressure - previous.pressure;
+      dRad = current.solarRadiation - previous.solarRadiation;
       dWind = current.wind - previous.wind;
 
-      if (dPres < -3) rainProb += 20;
-      else if (dPres < -1) rainProb += 10;
+      // Radiation dropping fast -> clouds arriving
+      if (dRad < -250) rainProb += 20;
+      else if (dRad < -100) rainProb += 10;
+
+      // Humidity rising -> moisture building
       if (dHum > 15) rainProb += 10;
       else if (dHum > 8) rainProb += 5;
-      if (dTemp > 3 && current.humidity > 75) rainProb += 15;
+
+      // Heat + humidity + high radiation -> afternoon storms
+      if (temp > 25 && hum > 70 && rad > 500) rainProb += 15;
+
+      // Wind rising -> change in weather
       if (dWind > 10) rainProb += 5;
     }
 
+    // Morning-only: very high radiation + humidity = convective risk
+    if (type === 'morning' && rad > 700 && hum > 75) rainProb += 10;
+
     rainProb = Math.min(rainProb, 99);
 
+    // --- Expected temperature at end of horizon ---
     var horizonHours = type === 'morning' ? 6 : 4;
-
     var tempDelta = 0;
+
     if (type === 'morning') {
       tempDelta = 1.5;
-      if (current.humidity > 80) tempDelta -= 1.5;
-      if (rain > 0) tempDelta -= 2;
+      if (rad > 600) tempDelta += 1.0;
+      if (hum > 80) tempDelta -= 1.5;
+      if (rain > 0) tempDelta -= 2.0;
       if (hasTrend) tempDelta += dTemp * 0.5;
     } else {
       tempDelta = -1.2;
-      if (current.humidity > 80) tempDelta -= 0.8;
+      if (rad < 200) tempDelta -= 0.8;
+      if (hum > 80) tempDelta -= 0.8;
       if (rain > 0) tempDelta -= 1.5;
       if (hasTrend) tempDelta += dTemp * 0.3;
     }
-    var expectedTemp = +(current.temperature + tempDelta).toFixed(1);
+    var expectedTemp = +(temp + tempDelta).toFixed(1);
 
+    // --- Risk level ---
     var risk = 'Low';
     if (rainProb >= 40) risk = 'Medium';
     if (rainProb >= 70 || wind > 40) risk = 'High';
 
+    // --- Message logic ---
     var icon = '🌤️';
     var title = 'Stable weather';
     var sub = '';
@@ -180,11 +200,15 @@ document.addEventListener('DOMContentLoaded', function () {
       if (rainProb >= 70) {
         icon = '🌧️';
         title = 'Rain likely this afternoon';
-        message = 'Humidity and pressure point to rain during the afternoon. Bring a raincoat and protect the station equipment.';
+        message = 'Humidity and solar radiation trends point to rain during the afternoon. Bring a raincoat and protect the station equipment.';
       } else if (rainProb >= 40) {
         icon = '🌦️';
         title = 'Unstable afternoon ahead';
-        message = 'There is a chance of showers in the afternoon. Keep an eye on the sky and check the station after lunch.';
+        message = 'There is a chance of showers in the afternoon. Watch the sky and check the station after lunch.';
+      } else if (rad > 700 && temp > 25) {
+        icon = '☀️';
+        title = 'Hot and sunny morning';
+        message = 'High solar radiation and warm temperatures. Stay hydrated and use sun protection during outdoor activities.';
       } else if (wind > 35) {
         icon = '💨';
         title = 'Windy day';
@@ -202,6 +226,10 @@ document.addEventListener('DOMContentLoaded', function () {
         icon = '🌦️';
         title = 'Possible showers at dismissal';
         message = 'Some showers are possible before the end of the day. Keep an umbrella handy for the ride home.';
+      } else if (rad < 100 && hum > 80) {
+        icon = '☁️';
+        title = 'Overcast dismissal';
+        message = 'Skies will be cloudy and humid at dismissal. No rain expected, but the air will feel heavy.';
       } else if (wind > 35) {
         icon = '💨';
         title = 'Windy dismissal';
@@ -223,7 +251,7 @@ document.addEventListener('DOMContentLoaded', function () {
       trends: hasTrend ? {
         temp: dTemp,
         humidity: dHum,
-        pressure: dPres,
+        solarRadiation: dRad,
         wind: dWind
       } : null
     };
@@ -244,7 +272,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var items = [
       { label: 'Temperature', value: trends.temp, unit: '°C' },
       { label: 'Humidity', value: trends.humidity, unit: '%' },
-      { label: 'Pressure', value: trends.pressure, unit: 'hPa' },
+      { label: 'Solar radiation', value: trends.solarRadiation, unit: 'W/m²' },
       { label: 'Wind', value: trends.wind, unit: 'km/h' }
     ];
 
@@ -273,13 +301,13 @@ document.addEventListener('DOMContentLoaded', function () {
       var current = {
         temperature: getVal('input-temp'),
         humidity: getVal('input-humedad'),
-        pressure: getVal('input-presion'),
+        solarRadiation: getVal('input-radiacion'),
         wind: getVal('input-viento'),
         precipitation: getVal('input-precipitacion')
       };
 
       if (current.temperature == null || current.humidity == null ||
-          current.pressure == null || current.wind == null ||
+          current.solarRadiation == null || current.wind == null ||
           current.precipitation == null) {
         alert('Please fill in all current readings.');
         return;
@@ -292,7 +320,7 @@ document.addEventListener('DOMContentLoaded', function () {
           previous = {
             temperature: pTemp,
             humidity: getVal('prev-humedad'),
-            pressure: getVal('prev-presion'),
+            solarRadiation: getVal('prev-radiacion'),
             wind: getVal('prev-viento'),
             precipitation: getVal('prev-precipitacion')
           };
@@ -319,7 +347,6 @@ document.addEventListener('DOMContentLoaded', function () {
       if (empty) empty.hidden = true;
       if (content) content.hidden = false;
 
-      // Save report
       var now = new Date();
       saveReport({
         type: reportType,
@@ -357,7 +384,7 @@ document.addEventListener('DOMContentLoaded', function () {
         '<span class="historial-datos">' +
           r.data.temperature + '°C · ' +
           r.data.humidity + '% · ' +
-          r.data.pressure + ' hPa · ' +
+          r.data.solarRadiation + ' W/m² · ' +
           r.data.wind + ' km/h' +
         '</span>' +
         '<span class="historial-resultado">' +
