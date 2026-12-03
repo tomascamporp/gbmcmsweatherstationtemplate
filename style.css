@@ -629,6 +629,296 @@ body {
 .historial-datos { opacity: 0.85; font-size: 0.85rem; }
 .historial-resultado { font-weight: 700; font-size: 0.85rem; }
 
+/* ============ ABOUT THE PROJECT ============ */
+.seccion-about {
+  background: linear-gradient(180deg, #0f1e32 0%, #162a44 100%);
+  padding: 100px 40px;
+  color: white;
+  position: relative;
+}
+
+.about-contenedor {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.about-header {
+  text-align: center;
+  margin-bottom: 60px;
+}
+
+.about-header .etiqueta {
+  display: inline-block;
+  margin-bottom: 20px;
+}
+
+.about-header h2 {
+  font-size: 2.6rem;
+  font-weight: 800;
+  margin-bottom: 16px;
+  letter-spacing: -0.5px;
+}
+
+.about-subtitulo {
+  max-width: 640px;
+  margin: 0 auto;
+  opacity: 0.85;
+  line-height: 1.6;
+  font-size: 1rem;
+}
+
+/* Story + image */
+.about-historia {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 48px;
+  align-items: center;
+  margin-bottom: 80px;
+}
+
+.about-texto p {
+  font-size: 1rem;
+  line-height: 1.7;
+  opacity: 0.9;
+  margin-bottom: 18px;
+}
+
+.about-texto p:last-child {
+  margin-bottom: 0;
+}
+
+.about-texto strong {
+  color: #f4d58d;
+}
+
+.about-texto em {
+  color: #f4d58d;
+  font-style: italic;
+}
+
+.about-imagen {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.about-imagen-placeholder {
+  aspect-ratio: 4 / 3;
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px dashed rgba(244, 213, 141, 0.35);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.about-imagen-icono { font-size: 2.5rem; opacity: 0.7; }
+.about-imagen-texto { font-size: 0.95rem; font-weight: 600; }
+.about-imagen-hint { font-size: 0.75rem; opacity: 0.6; }
+
+.about-imagen figcaption {
+  font-size: 0.8rem;
+  opacity: 0.65;
+  text-align: center;
+  font-style: italic;
+}
+
+/* Section subtitle */
+.about-subtitulo-seccion {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #f4d58d;
+  text-align: center;
+  margin-bottom: 32px;
+  letter-spacing: -0.3px;
+}
+
+/* Sensors grid */
+.about-sensores {
+  margin-bottom: 80px;
+}
+
+.sensores-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 18px;
+}
+
+.sensor-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  padding: 24px 20px;
+  transition: transform 0.3s, border-color 0.3s, background 0.3s;
+}
+
+.sensor-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(244, 213, 141, 0.4);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.sensor-icono {
+  font-size: 2rem;
+  display: block;
+  margin-bottom: 12px;
+}
+
+.sensor-card h4 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #f4d58d;
+  margin-bottom: 8px;
+}
+
+.sensor-card p {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  opacity: 0.8;
+}
+
+/* How it works */
+.about-como-funciona {
+  margin-bottom: 80px;
+}
+
+.pasos-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.paso {
+  background: rgba(244, 213, 141, 0.06);
+  border: 1px solid rgba(244, 213, 141, 0.25);
+  border-radius: 16px;
+  padding: 24px 18px;
+  text-align: center;
+  position: relative;
+}
+
+.paso-numero {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #f4d58d;
+  color: #0f1e32;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+.paso-icono {
+  font-size: 2rem;
+  display: block;
+  margin: 10px 0 14px;
+}
+
+.paso p {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+
+/* Team */
+.about-equipo {
+  margin-bottom: 60px;
+}
+
+.about-equipo-intro {
+  text-align: center;
+  max-width: 620px;
+  margin: 0 auto 36px;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  opacity: 0.8;
+}
+
+.equipo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.profesor-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  padding: 24px;
+  text-align: center;
+  transition: transform 0.3s, border-color 0.3s;
+}
+
+.profesor-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(244, 213, 141, 0.4);
+}
+
+.profesor-foto-placeholder {
+  width: 100px;
+  height: 100px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  border: 2px dashed rgba(244, 213, 141, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.profesor-rol {
+  font-size: 0.75rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #f4d58d;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.profesor-nombre {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+  opacity: 0.85;
+  font-style: italic;
+}
+
+.profesor-desc {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  opacity: 0.75;
+}
+
+/* Credits */
+.about-creditos {
+  text-align: center;
+  padding-top: 32px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.about-creditos p {
+  font-size: 0.9rem;
+  opacity: 0.7;
+}
+
+.about-creditos em {
+  color: #f4d58d;
+  font-style: italic;
+  opacity: 1;
+}
+
 /* ============ RESPONSIVE ============ */
 @media (max-width: 900px) {
   .encabezado { padding: 18px 20px; }
@@ -648,4 +938,16 @@ body {
   .campo-anterior-grid { grid-template-columns: repeat(2, 1fr); }
   .tendencias-grid { grid-template-columns: 1fr; }
   .historial-item { grid-template-columns: 1fr; gap: 6px; }
+
+    .seccion-about { padding: 60px 20px; }
+  .about-header h2 { font-size: 2rem; }
+  .about-historia { grid-template-columns: 1fr; gap: 32px; }
+  .sensores-grid { grid-template-columns: repeat(2, 1fr); }
+  .pasos-grid { grid-template-columns: repeat(2, 1fr); }
+  .equipo-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 500px) {
+  .sensores-grid { grid-template-columns: 1fr; }
+  .pasos-grid { grid-template-columns: 1fr; }
 }
