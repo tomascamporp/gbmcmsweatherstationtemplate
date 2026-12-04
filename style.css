@@ -56,11 +56,12 @@ body {
 
 .logo { display: flex; align-items: center; gap: 14px; color: white; }
 .logo-imagen {
-  width: 80px;
-  height: 80px;
+  width: 160px !important;
+  height: 160px !important;
   object-fit: contain;
   filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.3));
   flex-shrink: 0;
+  border: 3px solid red !important;
 }
 .logo-texto { display: flex; flex-direction: column; line-height: 1.1; }
 .colegio { font-size: 0.7rem; letter-spacing: 2px; opacity: 0.85; font-weight: 500; }
